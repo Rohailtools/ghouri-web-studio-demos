@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burger Bite — Built to Bite</title>
+<meta name="description" content="Burger Bite. Smashed fresh, stacked tall, packed in the Bite Box. Order on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0c0c0c;
+    --ink:#161513;
+    --ink-2:#232120;
+    --cream:#f6f0e4;
+    --paper:#fffdf8;
+    --white:#ffffff;
+    --grey-on-black:#b3aa9c;
+    --grey-on-white:#6f6a61;
+    --accent:#e85d1f;
+    --accent-dark:#bc470d;
+    --red:#d92b1f;
+    --wa:#128c4b;
+    --wa-dark:#0d7040;
+    --hairline-dark:rgba(246,240,228,.14);
+    --hairline-light:rgba(22,21,19,.12);
+    --shadow:0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.08);
+    --shadow-lg:0 2px 4px rgba(0,0,0,.18), 0 16px 40px rgba(0,0,0,.22);
+    --ease:cubic-bezier(.22,.61,.21,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{display:block;max-width:100%}
+  a{text-decoration:none}
+  section{scroll-margin-top:88px}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  .display{
+    font-family:'Anton',sans-serif;
+    font-weight:400;
+    text-transform:uppercase;
+    line-height:.98;
+    letter-spacing:.01em;
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:15px;
+    padding:14px 28px;border-radius:999px;border:0;cursor:pointer;
+    transition:background-color .18s var(--ease), transform .18s var(--ease);
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-accent{background:var(--accent);color:var(--white)}
+  .btn-accent:hover{background:var(--accent-dark)}
+  .btn-wa{background:var(--wa);color:var(--white)}
+  .btn-wa:hover{background:var(--wa-dark)}
+  .btn-dark{background:var(--ink);color:var(--cream)}
+  .btn-dark:hover{background:var(--ink-2)}
+  .btn-sm{padding:10px 20px;font-size:14px;border-radius:8px}
+  .logo-badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--red);border-radius:50%;flex:none;
+  }
+  .logo-badge svg{display:block}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:60;
+    background:var(--cream);
+    border-bottom:1px solid var(--hairline-light);
+  }
+  .header-in{
+    max-width:1200px;margin:0 auto;padding:0 24px;
+    height:72px;display:flex;align-items:center;gap:32px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;color:var(--ink)}
+  .brand .logo-badge{width:40px;height:40px}
+  .brand-name{font-family:'Anton',sans-serif;font-size:22px;letter-spacing:.02em;text-transform:uppercase}
+  .brand-name em{font-style:normal;color:var(--red)}
+  nav{display:flex;gap:28px;margin-left:auto}
+  nav a{
+    color:var(--ink);font-weight:500;font-size:14px;
+    text-transform:uppercase;letter-spacing:.08em;
+    padding:8px 0;border-bottom:2px solid transparent;
+    transition:border-color .18s var(--ease), color .18s var(--ease);
+  }
+  nav a:hover{color:var(--accent-dark);border-bottom-color:var(--accent)}
+  .header-cta{margin-left:8px}
+  @media (max-width:720px){
+    nav{display:none}
+    .header-cta{margin-left:auto}
+    .header-in{gap:16px}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{background:var(--black);color:var(--cream);overflow:hidden}
+  .hero-in{
+    max-width:1200px;margin:0 auto;padding:88px 24px 96px;
+    display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;
+  }
+  .hero h1{font-size:clamp(56px,7.5vw,104px);color:var(--white)}
+  .hero h1 .bite{color:var(--accent)}
+  .hero-sub{
+    margin-top:24px;max-width:440px;
+    color:var(--grey-on-black);font-size:17px;
+  }
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+  .hero-meta{
+    margin-top:32px;display:flex;gap:24px;flex-wrap:wrap;
+    color:var(--grey-on-black);font-size:14px;
+  }
+  .hero-meta strong{color:var(--cream);font-weight:600}
+  .hero-fig{position:relative}
+  .hero-fig img{
+    width:100%;aspect-ratio:4/3;object-fit:cover;
+    border-radius:16px;box-shadow:var(--shadow-lg);
+  }
+  .hero-fig::after{
+    content:"";position:absolute;left:6%;right:6%;bottom:-16px;height:12px;
+    background:var(--cream);border-radius:4px;opacity:.9;
+  }
+  @media (max-width:860px){
+    .hero-in{grid-template-columns:1fr;padding:64px 24px 72px;gap:40px}
+  }
+
+  /* ---------- Section heads ---------- */
+  .sec{padding:96px 0}
+  .sec-head{max-width:1200px;margin:0 auto;padding:0 24px}
+  .sec-head h2{font-size:clamp(44px,6vw,76px)}
+  .sec-head p{margin-top:16px;font-size:17px;max-width:560px}
+  .on-white{background:var(--paper);color:var(--ink)}
+  .on-white .sec-head p{color:var(--grey-on-white)}
+  .on-black{background:var(--black);color:var(--cream)}
+  .on-black .sec-head p{color:var(--grey-on-black)}
+  .on-cream{background:var(--cream);color:var(--ink)}
+  .on-cream .sec-head p{color:var(--grey-on-white)}
+  @media (max-width:720px){ .sec{padding:64px 0} }
+
+  /* ---------- The Build (scroll scene) ---------- */
+  .build-scroll{height:210vh;position:relative}
+  .build-sticky{
+    position:sticky;top:0;min-height:100vh;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:96px 0 64px;overflow:hidden;
+  }
+  .build-layout{
+    max-width:1200px;margin:32px auto 0;padding:0 24px;width:100%;
+    display:grid;grid-template-columns:1fr auto 1fr;gap:32px;align-items:center;
+  }
+  .flank{justify-self:center;text-align:center}
+  .flank img{
+    width:clamp(120px,16vw,208px);aspect-ratio:3/4;object-fit:cover;
+    border-radius:16px;box-shadow:var(--shadow);
+  }
+  .flank figcaption{margin-top:12px;font-size:14px;font-weight:500;color:var(--grey-on-white)}
+  .build-stage{
+    width:min(540px,88vw);
+    padding-top:15%;padding-bottom:11%;
+  }
+  .build-frame{
+    position:relative;width:100%;aspect-ratio:4/3;
+    background:#26282d;border-radius:16px;box-shadow:var(--shadow-lg);
+  }
+  .strip{
+    position:absolute;left:0;width:100%;
+    background-image:url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1000&auto=format&fit=crop');
+    background-repeat:no-repeat;
+    background-size:100% 100%;
+    will-change:transform;
+  }
+  /* each strip shows its own slice of the one burger photo:
+     background is scaled to frame height and offset per strip */
+  .strip-1{top:6%; height:33%;background-size:100% 303.03%;background-position:50% 8.96%}
+  .strip-2{top:39%;height:15%;background-size:100% 666.67%;background-position:50% 45.88%}
+  .strip-3{top:54%;height:11%;background-size:100% 909.09%;background-position:50% 60.67%}
+  .strip-4{top:65%;height:13%;background-size:100% 769.23%;background-position:50% 74.71%}
+  .strip-5{top:78%;height:22%;background-size:100% 454.55%;background-position:50% 100%}
+  .strip:first-child{border-radius:16px 16px 0 0}
+  .strip:last-child{border-radius:0 0 16px 16px}
+  .build-shadow{
+    position:absolute;left:12%;right:12%;bottom:6%;height:24px;
+    background:rgba(0,0,0,.5);border-radius:50%;filter:blur(12px);
+  }
+  .build-copy{
+    max-width:640px;margin:28px auto 0;padding:0 24px;text-align:center;
+    color:var(--grey-on-white);font-size:16px;
+  }
+  @media (max-width:860px){
+    .build-layout{grid-template-columns:1fr;gap:24px}
+    .flank{display:none}
+    .build-stage{margin:0 auto}
+  }
+
+  /* ---------- The Bite Box ---------- */
+  .box-scroll{height:210vh;position:relative}
+  .box-sticky{
+    position:sticky;top:0;min-height:100vh;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:96px 0 64px;overflow:hidden;
+  }
+  .box-stage{
+    max-width:1200px;margin:40px auto 0;padding:0 24px;width:100%;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .box-scene{perspective:1400px;width:min(680px,92vw)}
+  .box{
+    position:relative;width:100%;aspect-ratio:16/10;
+    background:#111110;border-radius:16px;box-shadow:var(--shadow-lg);
+    border:1px solid var(--hairline-dark);
+  }
+  .box-cells{
+    position:absolute;inset:0;
+    display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px;
+    padding:20px;
+  }
+  .cell{
+    position:relative;border-radius:12px;overflow:hidden;
+    background:#1b1b1a;
+    opacity:0;will-change:transform,opacity;
+  }
+  .cell img{width:100%;height:100%;object-fit:cover}
+  .cell .logo-badge{
+    position:absolute;right:10px;bottom:10px;width:30px;height:30px;
+    box-shadow:0 1px 2px rgba(0,0,0,.35);
+  }
+  .sauce-cup{
+    position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+    width:84px;height:60px;z-index:3;
+    opacity:0;will-change:transform,opacity;
+  }
+  .sauce-cup .cup{
+    position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    width:72px;height:44px;background:#1d1d1c;
+    border-radius:6px 6px 14px 14px;
+    border:1px solid rgba(246,240,228,.22);
+  }
+  .sauce-cup .sauce{
+    position:absolute;left:50%;top:6px;transform:translateX(-50%);
+    width:76px;height:20px;border-radius:50%;
+    background:var(--accent);
+    border:3px solid #262625;
+  }
+  .sauce-cup .logo-badge{
+    position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+    width:22px;height:22px;z-index:2;
+  }
+  .box-lid{
+    position:absolute;inset:0;z-index:5;
+    background:#101010;border-radius:16px;
+    border:1px solid var(--hairline-dark);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    transform-origin:top center;
+    backface-visibility:hidden;
+    will-change:transform;
+  }
+  .box-lid .logo-badge{width:64px;height:64px}
+  .lid-word{font-family:'Anton',sans-serif;font-size:clamp(40px,7vw,64px);color:var(--white);line-height:1;letter-spacing:.02em}
+  .lid-sub{font-family:'Anton',sans-serif;font-size:clamp(16px,2.4vw,22px);color:var(--red);letter-spacing:.42em;margin-left:.42em}
+  .box-caption{
+    margin-top:28px;height:24px;position:relative;width:100%;text-align:center;
+    color:var(--grey-on-black);font-size:15px;
+  }
+  .box-caption span{position:absolute;left:0;right:0;top:0}
+  @media (max-width:720px){
+    .box-cells{gap:8px;padding:12px}
+    .sauce-cup{width:64px;height:48px;bottom:14px}
+    .sauce-cup .cup{width:56px;height:34px}
+    .sauce-cup .sauce{width:60px;height:16px}
+  }
+
+  /* ---------- Thick Shakes ---------- */
+  .shakes-in{
+    max-width:1200px;margin:0 auto;padding:0 24px;
+    display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;
+  }
+  .shakes-copy h2{font-size:clamp(44px,6vw,76px)}
+  .shakes-copy p{margin-top:16px;font-size:17px;color:var(--grey-on-white);max-width:480px}
+  .shakes-copy .btn{margin-top:32px}
+  .shakes-visual{display:flex;flex-direction:column;gap:24px}
+  .shakes-visual img{
+    width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 30%;
+    border-radius:16px;box-shadow:var(--shadow);
+  }
+  .closed-box{
+    background:#101010;border-radius:16px;border:1px solid var(--hairline-light);
+    padding:28px 24px;display:flex;align-items:center;gap:20px;
+    box-shadow:var(--shadow);
+  }
+  .closed-box .logo-badge{width:52px;height:52px}
+  .closed-box .lid-word{font-size:36px;color:var(--white)}
+  .closed-box .lid-sub{font-size:14px}
+  .closed-box small{display:block;margin-top:4px;color:#8f887b;font-family:'Inter',sans-serif;font-size:13px;letter-spacing:0}
+  @media (max-width:860px){
+    .shakes-in{grid-template-columns:1fr;gap:40px}
+  }
+
+  /* ---------- The Menu ---------- */
+  .menu-grid{
+    max-width:1200px;margin:48px auto 0;padding:0 24px;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:20px;
+  }
+  .card{
+    background:var(--white);border:1px solid var(--hairline-light);
+    border-radius:16px;overflow:hidden;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;
+  }
+  .card img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .card-body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card h3{font-size:17px;font-weight:600}
+  .card .desc{font-size:14px;color:var(--grey-on-white);flex:1}
+  .card-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+  .price{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+  .card-combo{border:2px solid var(--accent);background:#fff8f2}
+  .combo-note{font-size:13px;font-weight:600;color:var(--accent-dark)}
+  @media (max-width:1020px){ .menu-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:520px){ .menu-grid{grid-template-columns:1fr} }
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--black);color:var(--cream);padding:64px 0 48px}
+  .footer-in{
+    max-width:1200px;margin:0 auto;padding:0 24px;
+    display:flex;flex-wrap:wrap;align-items:center;gap:28px;
+  }
+  .footer-in .brand{color:var(--cream)}
+  .footer-line{color:var(--grey-on-black);font-size:15px;max-width:420px}
+  .footer-in .btn{margin-left:auto}
+  .footer-base{
+    max-width:1200px;margin:40px auto 0;padding:24px 24px 0;
+    border-top:1px solid var(--hairline-dark);
+    color:#8f887b;font-size:13px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
+  }
+  @media (max-width:720px){ .footer-in .btn{margin-left:0} }
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="header-in">
+    <a class="brand" href="#top" aria-label="Burger Bite home">
+      <span class="logo-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 9.5C5 5.9 8.6 4 12 4s7 1.9 7 5.5" fill="#fff" stroke="none"/><line x1="4" y1="13" x2="20" y2="13"/><line x1="5" y1="16.5" x2="19" y2="16.5"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+      </span>
+      <span class="brand-name">Burger <em>Bite</em></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#menu">Menu</a>
+      <a href="#build">Story</a>
+      <a href="#box">Box</a>
+    </nav>
+    <a class="btn btn-accent btn-sm header-cta" href="#menu">Order Now</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="hero-in">
+    <div>
+      <h1 class="display">Built to<br><span class="bite">Bite.</span></h1>
+      <p class="hero-sub">Double-smashed patties, molten cheddar and our house sauce, stacked tall and served hot. No shortcuts, no frozen anything.</p>
+      <div class="hero-actions">
+        <a class="btn btn-accent" href="#menu">Order Now</a>
+        <a class="btn btn-wa" href="https://wa.me/923001234567?text=Assalam-o-Alaikum%20Burger%20Bite%2C%20I%20want%20to%20place%20an%20order" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5-.3.6-.6.8-.4 1.1.7 1.2 1.6 2.1 2.8 2.7.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+          Order on WhatsApp
+        </a>
+      </div>
+      <div class="hero-meta">
+        <span><strong>Open daily</strong> · 12 pm – 12 am</span>
+        <span><strong>Delivery</strong> · 30–40 min</span>
+      </div>
+    </div>
+    <figure class="hero-fig">
+      <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1000&auto=format&fit=crop" alt="Burger Bite double smash burger with melted cheddar, pickles and house sauce on a tray" fetchpriority="high">
+    </figure>
+  </div>
+</section>
+
+<!-- ================= THE BUILD ================= -->
+<section class="on-white" id="build">
+  <div class="build-scroll" id="buildScroll">
+    <div class="build-sticky">
+      <div class="sec-head">
+        <h2 class="display">The Build</h2>
+        <p>Scroll, and watch it come apart, then drop back together. Buttery toasted bun, house sauce, crispy onions, melted cheddar and two smashed patties.</p>
+      </div>
+      <div class="build-layout">
+        <figure class="flank" id="flankFries">
+          <img src="https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?q=80&w=600&auto=format&fit=crop" alt="Crispy golden fries in a basket" loading="lazy">
+          <figcaption>Crispy fries, always on the side</figcaption>
+        </figure>
+        <div class="build-stage">
+          <div class="build-frame" id="buildFrame" role="img" aria-label="A double smash burger that separates into its layers and stacks back together as you scroll">
+            <div class="strip strip-1"></div>
+            <div class="strip strip-2"></div>
+            <div class="strip strip-3"></div>
+            <div class="strip strip-4"></div>
+            <div class="strip strip-5"></div>
+            <div class="build-shadow" id="buildShadow"></div>
+          </div>
+        </div>
+        <figure class="flank" id="flankShake">
+          <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?q=80&w=600&auto=format&fit=crop" alt="Thick chocolate shake with whipped cream and a cookie on top" loading="lazy">
+          <figcaption>Thick shakes, blended to order</figcaption>
+        </figure>
+      </div>
+      <p class="build-copy">Every layer earns its place. The bun is toasted in butter, the patties are smashed on the grill, and the sauce is ours alone.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THE BITE BOX ================= -->
+<section class="on-black" id="box">
+  <div class="box-scroll" id="boxScroll">
+    <div class="box-sticky">
+      <div class="sec-head">
+        <h2 class="display">The Bite Box</h2>
+        <p>Burger, fries, a thick shake and house sauce, packed fresh for pickup or delivery. Keep scrolling and we seal the lid.</p>
+      </div>
+      <div class="box-stage">
+        <div class="box-scene">
+          <div class="box" id="biteBox" role="img" aria-label="The Bite Box filling with a burger, fries, a shake and sauce, then closing with the Burger Bite logo on the lid">
+            <div class="box-cells">
+              <div class="cell box-item">
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=700&auto=format&fit=crop" alt="" loading="lazy">
+                <span class="logo-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 9.5C5 5.9 8.6 4 12 4s7 1.9 7 5.5" fill="#fff" stroke="none"/><line x1="4" y1="13" x2="20" y2="13"/><line x1="5" y1="16.5" x2="19" y2="16.5"/><line x1="4" y1="20" x2="20" y2="20"/></svg></span>
+              </div>
+              <div class="cell box-item">
+                <img src="https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?q=80&w=600&auto=format&fit=crop" alt="" loading="lazy">
+                <span class="logo-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 9.5C5 5.9 8.6 4 12 4s7 1.9 7 5.5" fill="#fff" stroke="none"/><line x1="4" y1="13" x2="20" y2="13"/><line x1="5" y1="16.5" x2="19" y2="16.5"/><line x1="4" y1="20" x2="20" y2="20"/></svg></span>
+              </div>
+              <div class="cell box-item">
+                <img src="https://images.unsplash.com/photo-1577805947697-89e18249d767?q=80&w=600&auto=format&fit=crop" alt="" loading="lazy">
+                <span class="logo-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 9.5C5 5.9 8.6 4 12 4s7 1.9 7 5.5" fill="#fff" stroke="none"/><line x1="4" y1="13" x2="20" y2="13"/><line x1="5" y1="16.5" x2="19" y2="16.5"/><line x1="4" y1="20" x2="20" y2="20"/></svg></span>
+              </div>
+            </div>
+            <div class="sauce-cup box-item" aria-hidden="true">
+              <div class="sauce"></div>
+              <div class="cup"></div>
+              <span class="logo-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 9.5C5 5.9 8.6 4 12 4s7 1.9 7 5.5" fill="#fff" stroke="none"/><line x1="4" y1="13" x2="20" y2="13"/><line x1="5" y1="16.5" x2="19" y2="16.5"/><line x1="4" y1="20" x2="20" y2="20"/></svg></span>
+            </div>
+            <div class="box-lid" id="boxLid" aria-hidden="true">
+              <span class="logo-badge"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 9.5C5 5.9 8.6 4 12 4s7 1.9 7 5.5" fill="#fff" stroke="none"/><line x1="4" y1="13" x2="20" y2="13"/><line x1="5" y1="16.5" x2="19" y2="16.5"/><line x1="4" y1="20" x2="20" y2="20"/></svg></span>
+              <span class="lid-word">Burger</span>
+              <span class="lid-sub">Bite</span>
+            </div>
+          </div>
+        </div>
+        <div class="box-caption" aria-hidden="true">
+          <span id="capOpen">Filling the box, one craving at a time</span>
+          <span id="capClosed" style="opacity:0">Sealed fresh, ready to go</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THICK SHAKES ================= -->
+<section class="sec on-cream" id="shakes">
+  <div class="shakes-in">
+    <div class="shakes-copy">
+      <h2 class="display">Thick Shakes</h2>
+      <p>Chocolate, cookie and caramel shakes blended thick enough to stand a straw in. The final bite of every Bite Box, or a headline act on their own.</p>
+      <a class="btn btn-dark" href="#menu">See the menu</a>
+    </div>
+    <div class="shakes-visual">
+      <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?q=80&w=900&auto=format&fit=crop" alt="Thick chocolate shake with whipped cream, chocolate drizzle and a cookie" loading="lazy">
+      <div class="closed-box">
+        <span class="logo-badge" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 9.5C5 5.9 8.6 4 12 4s7 1.9 7 5.5" fill="#fff" stroke="none"/><line x1="4" y1="13" x2="20" y2="13"/><line x1="5" y1="16.5" x2="19" y2="16.5"/><line x1="4" y1="20" x2="20" y2="20"/></svg></span>
+        <div>
+          <span class="lid-word">Burger</span> <span class="lid-sub">Bite</span>
+          <small>Every box leaves sealed with the mark on it</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THE MENU ================= -->
+<section class="sec on-white" id="menu">
+  <div class="sec-head">
+    <h2 class="display">The Menu</h2>
+    <p>Short menu, done properly. Prices include everything, no surprises at the counter.</p>
+  </div>
+  <div class="menu-grid">
+    <article class="card">
+      <img src="https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?q=80&w=700&auto=format&fit=crop" alt="Crispy golden fries in a basket" loading="lazy">
+      <div class="card-body">
+        <h3>Crispy Fries</h3>
+        <p class="desc">Hand-cut, double-fried, sea salt. The one that starts every order.</p>
+        <div class="card-row">
+          <span class="price">Rs 350</span>
+          <a class="btn btn-dark btn-sm" href="https://wa.me/923001234567?text=I%20want%20to%20order%3A%20Crispy%20Fries%20(Rs%20350)" target="_blank" rel="noopener">Order</a>
+        </div>
+      </div>
+    </article>
+    <article class="card">
+      <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=700&auto=format&fit=crop" alt="Loaded fries with grated cheese and herbs" loading="lazy">
+      <div class="card-body">
+        <h3>Loaded Fries</h3>
+        <p class="desc">Cheese, herbs and house sauce over a full basket. Built to share, rarely shared.</p>
+        <div class="card-row">
+          <span class="price">Rs 550</span>
+          <a class="btn btn-dark btn-sm" href="https://wa.me/923001234567?text=I%20want%20to%20order%3A%20Loaded%20Fries%20(Rs%20550)" target="_blank" rel="noopener">Order</a>
+        </div>
+      </div>
+    </article>
+    <article class="card">
+      <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?q=80&w=700&auto=format&fit=crop" alt="Thick chocolate shake with whipped cream and a cookie" loading="lazy">
+      <div class="card-body">
+        <h3>Thick Shake</h3>
+        <p class="desc">Chocolate and cookie, blended thick with whipped cream on top.</p>
+        <div class="card-row">
+          <span class="price">Rs 450</span>
+          <a class="btn btn-dark btn-sm" href="https://wa.me/923001234567?text=I%20want%20to%20order%3A%20Thick%20Shake%20(Rs%20450)" target="_blank" rel="noopener">Order</a>
+        </div>
+      </div>
+    </article>
+    <article class="card card-combo">
+      <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?q=80&w=700&auto=format&fit=crop" alt="The Bite Combo burger with sesame bun, lettuce and tomato" loading="lazy">
+      <div class="card-body">
+        <h3>Bite Combo</h3>
+        <p class="desc">The full box: double smash burger, crispy fries, thick shake and house sauce.</p>
+        <span class="combo-note">Most ordered · Save Rs 351</span>
+        <div class="card-row">
+          <span class="price">Rs 999</span>
+          <a class="btn btn-accent btn-sm" href="https://wa.me/923001234567?text=I%20want%20to%20order%3A%20Bite%20Combo%20(Rs%20999)" target="_blank" rel="noopener">Order</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="footer-in">
+    <a class="brand" href="#top" aria-label="Burger Bite home">
+      <span class="logo-badge" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 9.5C5 5.9 8.6 4 12 4s7 1.9 7 5.5" fill="#fff" stroke="none"/><line x1="4" y1="13" x2="20" y2="13"/><line x1="5" y1="16.5" x2="19" y2="16.5"/><line x1="4" y1="20" x2="20" y2="20"/></svg></span>
+      <span class="brand-name">Burger <em>Bite</em></span>
+    </a>
+    <p class="footer-line">Smashed fresh, stacked tall, sealed in the box. That is the whole religion at Burger Bite.</p>
+    <a class="btn btn-wa" href="https://wa.me/923001234567?text=Assalam-o-Alaikum%20Burger%20Bite%2C%20I%20want%20to%20place%20an%20order" target="_blank" rel="noopener">Order on WhatsApp</a>
+  </div>
+  <div class="footer-base">
+    <span>Burger Bite — demo website by Ghouri Web Studio</span>
+    <span>Open daily · 12 pm – 12 am</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var clamp01 = function(v){ return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var easeInOut = function(t){ return t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2; };
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function sceneProgress(wrap){
+    var r = wrap.getBoundingClientRect();
+    var total = r.height - window.innerHeight;
+    if (total <= 0) return 1;
+    return clamp01(-r.top / total);
+  }
+
+  /* ----- The Build: explode, hold, drop back together ----- */
+  var buildWrap = document.getElementById("buildScroll");
+  var frame = document.getElementById("buildFrame");
+  var strips = frame.querySelectorAll(".strip");
+  var shadow = document.getElementById("buildShadow");
+  var flankFries = document.getElementById("flankFries");
+  var flankShake = document.getElementById("flankShake");
+  // spread of each strip at full explode, as % of frame height (top bun flies highest)
+  var spread = [-36, -17, 0, 15, 27];
+
+  function renderBuild(){
+    var p = reduced ? 1 : sceneProgress(buildWrap);
+    var e;
+    if (p < 0.45) e = easeInOut(p / 0.45);
+    else if (p > 0.55) e = 1 - easeInOut((p - 0.55) / 0.45);
+    else e = 1;
+    var h = frame.offsetHeight;
+    for (var i = 0; i < strips.length; i++){
+      var y = e * spread[i] / 100 * h;
+      var rot = (i === 0) ? (-5 * e) : 0;
+      strips[i].style.transform = "translateY(" + y.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg)";
+    }
+    shadow.style.transform = "scaleX(" + (1 + e * 0.25).toFixed(3) + ")";
+    shadow.style.opacity = (0.85 - e * 0.35).toFixed(3);
+    var settle = clamp01((p - 0.5) / 0.4);
+    var fs = "translateY(" + ((1 - settle) * 20).toFixed(1) + "px)";
+    flankFries.style.opacity = (0.35 + settle * 0.65).toFixed(3);
+    flankFries.style.transform = fs;
+    flankShake.style.opacity = (0.35 + settle * 0.65).toFixed(3);
+    flankShake.style.transform = fs;
+  }
+
+  /* ----- The Bite Box: fill up, then the lid folds shut ----- */
+  var boxWrap = document.getElementById("boxScroll");
+  var items = document.querySelectorAll(".box-item");
+  var lid = document.getElementById("boxLid");
+  var capOpen = document.getElementById("capOpen");
+  var capClosed = document.getElementById("capClosed");
+
+  function renderBox(){
+    var q = reduced ? 1 : sceneProgress(boxWrap);
+    for (var i = 0; i < items.length; i++){
+      var v = clamp01((q - (0.04 + i * 0.09)) / 0.16);
+      items[i].style.opacity = v.toFixed(3);
+      if (items[i].classList.contains("sauce-cup")){
+        items[i].style.transform = "translateX(-50%) translateY(" + ((1 - v) * 24).toFixed(1) + "px)";
+      } else {
+        items[i].style.transform = "translateY(" + ((1 - v) * 28).toFixed(1) + "px)";
+      }
+    }
+    var lq = easeInOut(clamp01((q - 0.58) / 0.3));
+    lid.style.transform = "rotateX(" + (-96 * (1 - lq)).toFixed(2) + "deg)";
+    capOpen.style.opacity = (1 - lq).toFixed(3);
+    capClosed.style.opacity = lq.toFixed(3);
+  }
+
+  var ticking = false;
+  function render(){
+    renderBuild();
+    renderBox();
+    ticking = false;
+  }
+  function onScroll(){
+    if (!ticking){ ticking = true; window.requestAnimationFrame(render); }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  render();
+})();
+</script>
+</body>
+</html>
