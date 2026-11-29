@@ -440,14 +440,20 @@ function makeLidTexture() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  /* The lid's +Y face UVs read the branding 180° off when the lid is
+     closed — rotate the texture so it reads straight from the front.
+     This texture is used ONLY by the lid top-face material. */
+  t.center.set(0.5, 0.5);
+  t.rotation = Math.PI;
   return t;
 }
 const logoTex = makeLogoTexture();
 
 /* ---------- white tray (hero / build beats) ---------- */
+const trayMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.24, metalness: 0, transparent: true });
 const tray = new THREE.Mesh(
   new THREE.CylinderGeometry(1.95, 1.85, 0.07, 48),
-  new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.24, metalness: 0 })
+  trayMat
 );
 tray.position.y = -0.035;
 tray.receiveShadow = true;
@@ -497,15 +503,25 @@ group.add(boxGroup);
 /* ---------- load model ---------- */
 const ORDER  = ['bottom_bun', 'patty1', 'cheese1', 'patty2', 'cheese2', 'tomato', 'lettuce', 'top_bun'];
 const SPREAD = [0, 0.26, 0.50, 0.80, 1.04, 1.34, 1.60, 1.98]; // world units at full explode
-const BS = 0.5, FRIES_BOX_SCALE = 0.7, SHAKE_BOX_SCALE = 0.55;
+/* BS: widest layer (cheese) has group-space radius 2.29; the box
+   compartment half-width is 0.815, so BS must stay <= 0.357 or the
+   lettuce/cheese poke through the compartment walls. */
+const BS = 0.34, FRIES_BOX_SCALE = 0.7, SHAKE_BOX_SCALE = 0.55;
 let layers = [];
 let friesGroup = null, shakeGroup = null, strawMesh = null;
 let baseBottom = 0, boxBaseY = 0, boxBurgerX = 0, boxBurgerZ = 0;
-const friesOff   = new THREE.Vector3(-5.6, 0, 0.1);
-const friesBuild = new THREE.Vector3(-2.35, 0, 0.1);
-const shakeOff   = new THREE.Vector3( 5.6, 0, 0.1);
-const shakeBuild = new THREE.Vector3( 2.35, 0, 0.1);
-let friesBox = friesBuild.clone(), shakeBox = shakeBuild.clone();
+/* Fries/shake targets are authored in GROUP space and converted to
+   model-local units in the loader via toLocal (same as friesBox /
+   shakeBox) — fries_group/shake_group are children of the scaled model,
+   so raw group-space values land in the wrong place.
+   The build targets are pre-rotated by -2.17 rad (the stage's Y rotation
+   during the build beat) so that, on screen, fries settles viewer-LEFT
+   of the burger and the shake viewer-RIGHT, both clear of the burger. */
+let friesOff   = new THREE.Vector3();
+let friesBuild = new THREE.Vector3();
+let shakeOff   = new THREE.Vector3();
+let shakeBuild = new THREE.Vector3();
+let friesBox = new THREE.Vector3(), shakeBox = new THREE.Vector3();
 const tmpV = new THREE.Vector3();
 
 function addLogo(parent, w, y, z) {
@@ -570,6 +586,12 @@ new GLTFLoader().load('burger.glb',
     boxBaseY   = toLocal(0, 0.1, 0).y;
     boxBurgerX = toLocal(-1.73, 0, 0).x;
     boxBurgerZ = toLocal(0, 0, 0).z;
+    /* group-space build/off targets (see note at the declarations):
+       build = world (±3.5, 0, 0) pre-rotated by -2.17 rad; off = 1.8x build */
+    friesBuild = toLocal( 1.98, 0, -2.89);
+    shakeBuild = toLocal(-1.98, 0,  2.89);
+    friesOff   = toLocal( 3.56, 0, -5.20);
+    shakeOff   = toLocal(-3.56, 0,  5.20);
 
     friesGroup = model.getObjectByName('fries_group');
     if (friesGroup) { friesGroup.position.copy(friesOff); addLogo(friesGroup, 0.52, 0.30, 0.375); }
@@ -637,7 +659,7 @@ function resize() {
   camera.updateProjectionMatrix();
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
   const fitH = (5.6 / 2) / tan;                  // exploded stack / open-lid height
-  const fitW = (8.6 / 2) / (tan * camera.aspect); // build-beat width (fries..shake)
+  const fitW = (9.6 / 2) / (tan * camera.aspect); // build-beat width (fries..shake, with margin so nothing hugs the frame edge)
   fitFactor = Math.max(fitH, fitW) / 6.6;
 }
 window.addEventListener('resize', resize);
@@ -649,12 +671,16 @@ function tick() {
   group.rotation.y = state.rot;
   group.position.x = state.heroX;
   group.position.y = Math.sin(t * 1.2) * 0.03 * (1 - state.explode) * (1 - state.boxMix);
-  tray.visible = state.boxMix < 0.5;
+  trayMat.opacity = 1 - state.boxMix;   // tray fades out as items pack into the box (tray is hero/build only)
+  tray.visible = state.boxMix < 0.98;
   boxGroup.visible = state.boxMix > 0.02;
   lidPivot.rotation.x = LID_OPEN * (1 - state.lidClose);
   for (const L of layers) {
     const ey = L.base + state.explode * L.f;
-    const by = boxBaseY + (L.base - baseBottom) * BS;
+    /* anchor on the burger's geometry bottom (model-local y=0), not the
+       bottom-bun node origin (0.13 above it) — otherwise the burger
+       sinks into the box base instead of sitting on its floor */
+    const by = boxBaseY + L.base * BS;
     L.o.position.y = ey + (by - ey) * state.boxMix;
     L.o.position.x = boxBurgerX * state.boxMix;
     L.o.position.z = boxBurgerZ * state.boxMix;
