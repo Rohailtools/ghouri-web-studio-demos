@@ -460,9 +460,12 @@ function makeLidTexture() {
   t.anisotropy = 8;
   /* The lid's +Y face UVs read the branding 180° off when the lid is
      closed — rotate the texture so it reads straight from the front.
-     This texture is used ONLY by the lid top-face material. */
+     This texture is used ONLY by the lid top-face material.
+     (Rotation removed in the box-beat fix round: the box now sits in
+     boxWorld facing the camera instead of turning its back at rot ~3,
+     so the un-rotated texture is the one that reads straight.) */
   t.center.set(0.5, 0.5);
-  t.rotation = Math.PI;
+  t.rotation = 0;
   return t;
 }
 const logoTex = makeLogoTexture();
@@ -516,7 +519,15 @@ lidPivot.add(lid);
 lidPivot.rotation.x = LID_OPEN;
 boxGroup.add(lidPivot);
 boxGroup.visible = false;
-group.add(boxGroup);
+/* The box lives in its own fixed-orientation world, NOT in the rotating
+   stage group: during the box beat the stage sits at rot ~2.5-3.0, which
+   turned the box's back (and the open lid) to the camera and hid the
+   filled interior completely — the filled moment never read on screen.
+   boxWorld holds the box front three-quarter to the camera all beat. */
+const boxWorld = new THREE.Group();
+boxWorld.rotation.y = 0.35;
+scene.add(boxWorld);
+boxWorld.add(boxGroup);
 
 /* ---------- load model ---------- */
 const ORDER  = ['bottom_bun', 'patty1', 'cheese1', 'patty2', 'cheese2', 'tomato', 'lettuce', 'top_bun'];
@@ -541,6 +552,10 @@ let shakeOff   = new THREE.Vector3();
 let shakeBuild = new THREE.Vector3();
 let friesBox = new THREE.Vector3(), shakeBox = new THREE.Vector3();
 const tmpV = new THREE.Vector3();
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let modelRef = null;
+let looseMats = [], boxedMats = [];
+let boxedSet = null;
 
 function addLogo(parent, w, y, z) {
   const p = new THREE.Mesh(
@@ -619,6 +634,80 @@ new GLTFLoader().load('burger.glb',
       addLogo(shakeGroup, 0.46, 0.52, 0.375);
       strawMesh = shakeGroup.getObjectByName('shake_straw');
     }
+
+    /* ---------- pre-arranged boxed set (design-level fix) ----------
+       Clones of the burger / fries / shake placed ONCE at fixed
+       compartment positions inside the box. They never travel, so the
+       filled-box moment cannot miss its compartments. During the box
+       beat the loose items crossfade out and this set crossfades in.
+       Placement is measured from each clone's real bounding box, so it
+       holds wherever the subtrees sit inside the GLB. */
+    modelRef = model;
+    boxedSet = new THREE.Group();
+    const hideOthers = (root, keepNames) => {
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        let n = o, keep = false;
+        while (n && n !== root) { if (keepNames.includes(n.name)) { keep = true; break; } n = n.parent; }
+        o.visible = keep;
+      });
+    };
+    const prepClone = (keepNames) => {
+      const c = model.clone(true);
+      c.position.set(0, 0, 0); c.scale.setScalar(1);
+      hideOthers(c, keepNames);
+      c.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        const wasArr = Array.isArray(o.material);
+        const mats = wasArr ? o.material : [o.material];
+        const cloned = mats.map(m => m.clone());
+        for (const m of cloned) { m.transparent = true; m.opacity = 0; boxedMats.push(m); }
+        o.material = wasArr ? cloned : cloned[0];
+      });
+      c.updateMatrixWorld(true);
+      return c;
+    };
+    const partBox = (root, names) => {
+      const b = new THREE.Box3();
+      for (const n of names) { const o = root.getObjectByName(n); if (o) b.union(new THREE.Box3().setFromObject(o)); }
+      return b;
+    };
+    // burger clone -> left compartment (same BS shrink as the loose burger)
+    const bB = prepClone(ORDER);
+    const bbBox = partBox(bB, ORDER);
+    const bbCtr = bbBox.getCenter(new THREE.Vector3());
+    const sB = scale * BS;
+    bB.scale.setScalar(sB);
+    bB.position.set(-1.71 - sB * bbCtr.x, 0.10 - sB * bbBox.min.y, 0 - sB * bbCtr.z);
+    boxedSet.add(bB);
+    // fries clone -> middle compartment (kept clear of the sauce cups)
+    const bF = prepClone(['fries_group']);
+    const bfBox = partBox(bF, ['fries_group']);
+    const bfSize = bfBox.getSize(new THREE.Vector3());
+    const bfCtr = bfBox.getCenter(new THREE.Vector3());
+    const sF = Math.min(1.30 / bfSize.x, 1.05 / bfSize.y, 1.35 / bfSize.z);
+    bF.scale.setScalar(sF);
+    bF.position.set(0 - sF * bfCtr.x, 0.10 - sF * bfBox.min.y, -0.12 - sF * bfCtr.z);
+    boxedSet.add(bF);
+    // shake clone -> right compartment (straw kept, total height under the lid)
+    const bS = prepClone(['shake_group']);
+    const bsBox = partBox(bS, ['shake_group']);
+    const bsSize = bsBox.getSize(new THREE.Vector3());
+    const bsCtr = bsBox.getCenter(new THREE.Vector3());
+    const sS = Math.min(1.00 / bsSize.x, 1.18 / bsSize.y, 1.50 / bsSize.z);
+    bS.scale.setScalar(sS);
+    bS.position.set(1.71 - sS * bsCtr.x, 0.10 - sS * bsBox.min.y, 0 - sS * bsCtr.z);
+    boxedSet.add(bS);
+    boxedSet.visible = false;
+    boxGroup.add(boxedSet);
+    /* loose-item materials, for the crossfade out */
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) if (!looseMats.includes(m)) looseMats.push(m);
+    });
+
     state.loaded = true;
     veil.classList.add('gone');
   },
@@ -700,6 +789,22 @@ function tick() {
   trayMat.opacity = 1 - trayOut;
   tray.visible = trayOut < 1;
   boxGroup.visible = state.boxMix > 0.02;
+  /* Box-beat crossfade: the loose items dissolve out early in boxMix
+     while the pre-arranged boxed set dissolves in inside the box, so
+     the held filled moment is always the arranged set, never a
+     mid-travel frame. Scrolling back reverses both fades. */
+  const looseOp = 1 - sstep(0.05, 0.45, state.boxMix);
+  for (const m of looseMats) {
+    m.opacity = looseOp;
+    const tr = state.boxMix > 0.001;
+    if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+  }
+  if (modelRef) modelRef.visible = state.boxMix < 0.5;
+  if (boxedSet) {
+    boxedSet.visible = state.boxMix > 0.02;
+    const bOp = sstep(0.25, 0.7, state.boxMix);
+    for (const m of boxedMats) m.opacity = bOp;
+  }
   lidPivot.rotation.x = LID_OPEN * (1 - state.lidClose);
   for (const L of layers) {
     const ey = L.base + state.explode * L.f;
@@ -738,6 +843,28 @@ function tick() {
   requestAnimationFrame(tick);
 }
 tick();
+
+/* ---------- debug hook: ?boxstate=filled renders the filled-box state
+   directly (boxMix=1, lid open, raised camera) so it can be screenshotted
+   headless. Optional &rot=<rad> overrides the stage rotation and
+   ?boxstate=closed closes the lid. No effect on the normal scroll flow. */
+if (new URLSearchParams(location.search).has('boxstate')) {
+  const qs = new URLSearchParams(location.search);
+  ScrollTrigger.getAll().forEach(st => st.kill());
+  tl.kill();
+  if (lenis) lenis.destroy();
+  Object.assign(state, {
+    boxMix: qs.has('mix') ? parseFloat(qs.get('mix')) : 1,
+    buildMix: 1, explode: 0, heroX: 0,
+    lidClose: qs.get('boxstate') === 'closed' ? 1 : 0,
+    rot: parseFloat(qs.get('rot') || '3.0'),
+    camZ: 7.5, camY: 1.7
+  });
+  sticky.style.backgroundColor = '#000000';
+  document.querySelectorAll('.beat').forEach(b => { b.style.display = 'none'; });
+  const hint = document.getElementById('scrollHint');
+  if (hint) hint.style.display = 'none';
+}
 </script>
 </body>
 </html>
