@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURGER BITE — Built To Bite</title>
+<meta name="description" content="Burger Bite — smashed, stacked and built to bite. A 3D interactive demo by Ghouri Web Studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0b0b0b;
+    --ink:#141414;
+    --cream:#f6f1e7;
+    --paper:#ffffff;
+    --accent:#f94d00;
+    --accent-dark:#d63e00;
+    --cheddar:#f5a800;
+    --muted:#6f6a5e;
+    --line:#e4ddcd;
+    --max:1200px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:auto}
+  html.lenis, html.lenis body{height:auto}
+  .lenis.lenis-smooth{scroll-behavior:auto!important}
+  body{
+    font-family:'Archivo',Helvetica,Arial,sans-serif;
+    background:var(--black);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* ---------- header ---------- */
+  header{
+    position:fixed;inset:0 0 auto 0;z-index:60;
+    background:var(--cream);
+    border-bottom:1px solid var(--line);
+  }
+  .header-in{
+    max-width:var(--max);margin:0 auto;padding:0 24px;
+    height:64px;display:flex;align-items:center;gap:20px;
+  }
+  .logo{display:flex;align-items:center;gap:12px;font-family:'Anton',sans-serif;letter-spacing:.04em}
+  .logo-mark{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;line-height:1;flex:none;
+  }
+  .logo-name{font-size:20px;color:var(--ink)}
+  .logo-name span{color:var(--accent)}
+  nav{margin-left:auto;display:flex;gap:28px}
+  nav a{
+    font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink);padding:6px 0;border-bottom:2px solid transparent;
+  }
+  nav a:hover{border-bottom-color:var(--accent)}
+  .btn{
+    display:inline-block;background:var(--accent);color:#fff;
+    font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    font-size:13px;padding:13px 26px;border-radius:999px;border:0;cursor:pointer;
+    transition:background .2s ease, transform .2s ease;
+  }
+  .btn:hover{background:var(--accent-dark);transform:translateY(-1px)}
+  .header-cta{margin-left:8px;padding:11px 22px}
+  @media (max-width:640px){
+    nav{display:none}
+    .header-cta{margin-left:auto}
+  }
+
+  /* ---------- scroll stage (hero / exploded / build) ---------- */
+  .stage{position:relative;height:480vh;background:var(--black)}
+  .stage-sticky{
+    position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+    background:var(--black);
+  }
+  #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #poster{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    display:none;
+  }
+  .stage.poster-mode #poster{display:block}
+  .stage.poster-mode #gl{display:none}
+  .veil{
+    position:absolute;inset:0;background:var(--black);z-index:5;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--cream);font-family:'Anton',sans-serif;letter-spacing:.2em;
+    font-size:14px;text-transform:uppercase;
+    transition:opacity .6s ease;
+  }
+  .veil.gone{opacity:0;pointer-events:none}
+
+  .beat{
+    position:absolute;inset:0;z-index:4;pointer-events:none;
+    display:flex;align-items:center;
+    opacity:0;visibility:hidden;
+  }
+  .beat .wrap{width:100%}
+  .beat-1{opacity:1;visibility:visible}
+  .kicker{
+    font-size:13px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;
+    margin-bottom:18px;
+  }
+  .beat h1,.beat h2{
+    font-family:'Anton',sans-serif;font-weight:400;
+    font-size:clamp(52px,9.5vw,124px);
+    line-height:.96;letter-spacing:.01em;text-transform:uppercase;
+    max-width:8.5em;
+  }
+  .beat p{
+    margin-top:20px;font-size:clamp(15px,1.6vw,18px);line-height:1.55;
+    max-width:34em;font-weight:500;
+  }
+  .beat .btn{pointer-events:auto;margin-top:28px}
+  .on-dark{color:var(--cream)}
+  .on-dark .kicker{color:var(--cheddar)}
+  .on-dark p{color:#cfc9ba}
+  .on-light{color:var(--ink)}
+  .on-light .kicker{color:var(--accent)}
+  .on-light p{color:#4c473c}
+  .accent-word{color:var(--accent)}
+  .scroll-hint{
+    position:absolute;left:50%;bottom:26px;transform:translateX(-50%);
+    z-index:4;color:#8f897c;font-size:11px;font-weight:700;
+    letter-spacing:.34em;text-transform:uppercase;text-align:center;
+  }
+  .scroll-hint::after{
+    content:"";display:block;width:1px;height:38px;margin:10px auto 0;
+    background:#8f897c;
+  }
+  @media (max-width:640px){
+    .beat{align-items:flex-start;padding-top:110px}
+    .beat h1,.beat h2{max-width:6.5em}
+  }
+
+  /* ---------- sections ---------- */
+  section{padding:110px 0}
+  .sec-head{margin-bottom:52px}
+  .sec-head .kicker{color:var(--accent);margin-bottom:14px}
+  .sec-head h2{
+    font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;
+    font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:.01em;
+  }
+  .sec-head p{margin-top:16px;color:var(--muted);font-size:17px;line-height:1.6;max-width:38em}
+
+  /* box */
+  .box-sec{background:var(--black);color:var(--cream)}
+  .box-sec .sec-head p{color:#b7b1a2}
+  .box-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .box-photo{
+    border:1px solid #2b2b2b;background:#111;
+    padding:18px;
+  }
+  .box-photo img{width:100%;height:auto}
+  .box-photo figcaption{
+    padding-top:14px;font-size:12px;font-weight:700;letter-spacing:.22em;
+    text-transform:uppercase;color:#8f897c;text-align:center;
+  }
+  .box-list{display:flex;flex-direction:column}
+  .box-row{
+    display:flex;align-items:baseline;gap:16px;
+    padding:22px 0;border-bottom:1px solid #2b2b2b;
+  }
+  .box-row:first-child{padding-top:0}
+  .box-row h3{
+    font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;
+    font-size:24px;letter-spacing:.02em;
+  }
+  .box-row p{color:#b7b1a2;font-size:14px;margin-top:4px;line-height:1.5}
+  .box-row .price{margin-left:auto;font-family:'Anton',sans-serif;font-size:24px;color:var(--cheddar);white-space:nowrap}
+  .box-total{
+    display:flex;align-items:center;gap:16px;padding-top:26px;
+  }
+  .box-total .t{font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8f897c}
+  .box-total .v{font-family:'Anton',sans-serif;font-size:40px;color:#fff}
+  .box-total .btn{margin-left:auto}
+  @media (max-width:860px){.box-grid{grid-template-columns:1fr}}
+
+  /* menu */
+  .menu-sec{background:var(--cream)}
+  .menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .card{
+    background:var(--paper);border:1px solid var(--line);
+    padding:28px 24px;display:flex;flex-direction:column;min-height:250px;
+  }
+  .card .tag{
+    font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:14px;
+  }
+  .card h3{
+    font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;
+    font-size:25px;line-height:1.08;letter-spacing:.01em;
+  }
+  .card p{margin-top:10px;font-size:14px;line-height:1.55;color:var(--muted)}
+  .card .foot{margin-top:auto;padding-top:22px;display:flex;align-items:center;gap:12px}
+  .card .price{font-family:'Anton',sans-serif;font-size:30px}
+  .card .add{
+    margin-left:auto;background:var(--ink);color:#fff;border:0;cursor:pointer;
+    font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    padding:10px 16px;border-radius:999px;transition:background .2s ease;
+  }
+  .card .add:hover{background:var(--accent)}
+  @media (max-width:1020px){.menu-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.menu-grid{grid-template-columns:1fr}}
+
+  /* story strip */
+  .story-sec{background:var(--paper)}
+  .story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .story-cell{border-top:3px solid var(--ink);padding-top:20px}
+  .story-cell .num{font-family:'Anton',sans-serif;font-size:15px;color:var(--accent);letter-spacing:.1em}
+  .story-cell h3{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;font-size:22px;margin-top:10px}
+  .story-cell p{margin-top:8px;font-size:14.5px;line-height:1.6;color:var(--muted)}
+  @media (max-width:860px){.story-grid{grid-template-columns:1fr}}
+
+  /* footer */
+  footer{background:var(--black);color:var(--cream);padding:64px 0 40px}
+  .foot-grid{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+  .foot-grid .logo-name{color:var(--cream)}
+  .foot-nav{display:flex;gap:26px;margin-left:auto}
+  .foot-nav a{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#b7b1a2}
+  .foot-nav a:hover{color:#fff}
+  .foot-base{
+    margin-top:44px;padding-top:22px;border-top:1px solid #2b2b2b;
+    display:flex;flex-wrap:wrap;gap:12px;
+    font-size:12.5px;color:#8f897c;line-height:1.6;
+  }
+  .foot-base .r{margin-left:auto}
+  @media (max-width:640px){.foot-nav{margin-left:0}.foot-base .r{margin-left:0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-in">
+    <a class="logo" href="#top" aria-label="Burger Bite home">
+      <span class="logo-mark">B</span>
+      <span class="logo-name">BURGER <span>BITE</span></span>
+    </a>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#box">The Box</a>
+      <a href="#story">Story</a>
+    </nav>
+    <a class="btn header-cta" href="#menu">Order Now</a>
+  </div>
+</header>
+
+<!-- ============ SCROLL STAGE: HERO / EXPLODED / BUILD ============ -->
+<div class="stage" id="top">
+  <div class="stage-sticky" id="stageSticky">
+    <canvas id="gl"></canvas>
+    <img id="poster" src="hero.png" alt="Burger Bite double cheeseburger">
+    <div class="veil" id="veil">Firing up the grill</div>
+
+    <div class="beat beat-1 on-dark" id="beat1">
+      <div class="wrap">
+        <div class="kicker">Smashed · Stacked · Sealed</div>
+        <h1>Built to<br><span class="accent-word">Bite.</span></h1>
+        <p>Two smashed patties, double cheddar and a bun toasted in butter. Built in front of you, gone in minutes.</p>
+        <a class="btn" href="#menu">See the menu</a>
+      </div>
+    </div>
+
+    <div class="beat beat-2 on-light" id="beat2">
+      <div class="wrap">
+        <div class="kicker">Inside the stack</div>
+        <h2>Every layer.<br>Nothing to hide.</h2>
+        <p>Toasted top bun, crisp lettuce, tomato, melting cheddar, a smashed beef patty and the heel. Six layers, zero shortcuts.</p>
+      </div>
+    </div>
+
+    <div class="beat beat-3 on-light" id="beat3">
+      <div class="wrap">
+        <div class="kicker">The build</div>
+        <h2>Stacked hot.<br>Served fast.</h2>
+        <p>The patty hits the grill at 220°, the cheese lands while it still sizzles, and the stack is closed before the bun cools. That is the whole recipe.</p>
+        <a class="btn" href="#box">Get the box</a>
+      </div>
+    </div>
+
+    <div class="scroll-hint" id="scrollHint">Scroll</div>
+  </div>
+</div>
+
+<!-- ============ THE BOX ============ -->
+<section class="box-sec" id="box">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Pickup or delivery</div>
+      <h2>The Bite Box</h2>
+      <p>The full stack, packed fresh in one box. Open it hot — burger on the left, fries in the middle, shake riding shotgun.</p>
+    </div>
+    <div class="box-grid">
+      <figure class="box-photo">
+        <img src="hero.png" alt="The Burger Bite double cheeseburger">
+        <figcaption>Inside every box — the double stack</figcaption>
+      </figure>
+      <div>
+        <div class="box-list">
+          <div class="box-row">
+            <div>
+              <h3>Double Cheeseburger</h3>
+              <p>Two smashed patties, double cheddar, lettuce, tomato, house sauce.</p>
+            </div>
+            <div class="price">$8.90</div>
+          </div>
+          <div class="box-row">
+            <div>
+              <h3>Crispy Fries</h3>
+              <p>Twice-cooked, salted while hot, gone before the burger.</p>
+            </div>
+            <div class="price">$3.90</div>
+          </div>
+          <div class="box-row">
+            <div>
+              <h3>Thick Shake</h3>
+              <p>Chocolate, spun thick enough to stand a straw in.</p>
+            </div>
+            <div class="price">$4.90</div>
+          </div>
+        </div>
+        <div class="box-total">
+          <span class="t">Box total</span>
+          <span class="v">$12.90</span>
+          <a class="btn" href="#menu">Order the box</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MENU ============ -->
+<section class="menu-sec" id="menu">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Short menu, done right</div>
+      <h2>The Menu.</h2>
+      <p>Four things on the board. Each one built the same way, every single time.</p>
+    </div>
+    <div class="menu-grid">
+      <article class="card">
+        <div class="tag">The flagship</div>
+        <h3>Double Cheeseburger</h3>
+        <p>Two smashed beef patties, double cheddar, lettuce, tomato and house sauce in a butter-toasted bun.</p>
+        <div class="foot"><span class="price">$8.90</span><button class="add" type="button">Add</button></div>
+      </article>
+      <article class="card">
+        <div class="tag">The original</div>
+        <h3>Classic Burger</h3>
+        <p>One smashed patty, single cheddar, lettuce, tomato and house sauce. Simple, hot, honest.</p>
+        <div class="foot"><span class="price">$6.50</span><button class="add" type="button">Add</button></div>
+      </article>
+      <article class="card">
+        <div class="tag">The sidekick</div>
+        <h3>Crispy Fries</h3>
+        <p>Twice-cooked potato, crisp edges, soft middle, salted the second they leave the fryer.</p>
+        <div class="foot"><span class="price">$3.90</span><button class="add" type="button">Add</button></div>
+      </article>
+      <article class="card">
+        <div class="tag">The finisher</div>
+        <h3>Thick Shake</h3>
+        <p>Chocolate shake spun thick and cold. The only way to close a box.</p>
+        <div class="foot"><span class="price">$4.90</span><button class="add" type="button">Add</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STORY ============ -->
+<section class="story-sec" id="story">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">How it is made</div>
+      <h2>No freezer. No heat lamp.</h2>
+    </div>
+    <div class="story-grid">
+      <div class="story-cell">
+        <div class="num">01</div>
+        <h3>Smashed to order</h3>
+        <p>Beef is smashed on the grill only when you order. The crust forms in seconds and locks the juice in.</p>
+      </div>
+      <div class="story-cell">
+        <div class="num">02</div>
+        <h3>Buns toasted in butter</h3>
+        <p>Every bun is toasted cut-side down in butter until the edges turn golden and crisp.</p>
+      </div>
+      <div class="story-cell">
+        <div class="num">03</div>
+        <h3>Out in minutes</h3>
+        <p>Stacked, boxed and handed over while the cheese is still moving. Fast is part of the flavour.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <a class="logo" href="#top">
+        <span class="logo-mark">B</span>
+        <span class="logo-name">BURGER <span>BITE</span></span>
+      </a>
+      <div class="foot-nav">
+        <a href="#menu">Menu</a>
+        <a href="#box">The Box</a>
+        <a href="#story">Story</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Burger Bite. Demo menu and prices.</span>
+      <span class="r">3D interactive demo built by Ghouri Web Studio.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const stage   = document.querySelector('.stage');
+const sticky  = document.getElementById('stageSticky');
+const veil    = document.getElementById('veil');
+const canvas  = document.getElementById('gl');
+
+/* ---------- smooth scroll (Lenis + GSAP ticker, one clock) ---------- */
+gsap.registerPlugin(ScrollTrigger);
+let lenis = null;
+if (window.Lenis) {
+  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href');
+    const target = document.querySelector(id);
+    if (target) { e.preventDefault(); lenis ? lenis.scrollTo(target) : target.scrollIntoView({behavior:'smooth'}); }
+  });
+});
+
+/* ---------- three setup ---------- */
+const state = { explode: 0, rot: 0, camZ: 6.4, camY: 1.15, loaded: false };
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+} catch (e) {
+  stage.classList.add('poster-mode'); veil.classList.add('gone');
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+camera.position.set(0, 1.7, state.camZ);
+
+const key = new THREE.DirectionalLight(0xffffff, 2.6);
+key.position.set(3.5, 6, 4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+key.shadow.camera.top = 5;   key.shadow.camera.bottom = -2;
+key.shadow.radius = 6;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xdfe8ff, 1.1);
+rim.position.set(-4, 3, -3.5);
+scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333333, 0.35));
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(30, 30),
+  new THREE.ShadowMaterial({ opacity: 0.28 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = 0;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* ---------- load model ---------- */
+const group = new THREE.Group();
+scene.add(group);
+const ORDER  = ['bottom_bun', 'patty', 'cheese', 'tomato', 'lettuce', 'top_bun'];
+const SPREAD = [0, 0.34, 0.68, 1.00, 1.34, 1.78]; // world units at full explode
+let layers = [];
+
+new GLTFLoader().load('burger.glb',
+  (gltf) => {
+    const model = gltf.scene;
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const centre = box.getCenter(new THREE.Vector3());
+    const scale = 2.5 / size.y;
+    model.scale.setScalar(scale);
+    model.position.set(-centre.x * scale, -box.min.y * scale, -centre.z * scale);
+    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+    /* Procedural colour ramps do not survive glTF export (they come out
+       white), so set the intended PBR values here, by material name. */
+    const MATFIX = {
+      BunCrust:  { color: 0xb26f24, roughness: 0.45 },
+      Patty:     { color: 0x2a180b, roughness: 0.92 },
+      Cheese:    { color: 0xef7d08, roughness: 0.27 },
+      Tomato:    { color: 0x9e1106, roughness: 0.20 },
+      TomatoTop: { color: 0xbf2a10, roughness: 0.30 },
+      Lettuce:   { color: 0x2a6e15, roughness: 0.50 },
+      Sesame:    { color: 0xc79b52, roughness: 0.60 }
+    };
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) {
+        const fix = MATFIX[m.name];
+        if (fix) { m.color.set(fix.color); m.roughness = fix.roughness; m.metalness = 0; }
+        m.envMapIntensity = 0.85;
+      }
+    });
+    group.add(model);
+    layers = ORDER.map((name, i) => {
+      const o = model.getObjectByName(name);
+      return o ? { o, base: o.position.y, f: SPREAD[i] / scale } : null;
+    }).filter(Boolean);
+    state.loaded = true;
+    veil.classList.add('gone');
+  },
+  undefined,
+  () => { stage.classList.add('poster-mode'); veil.classList.add('gone'); }
+);
+setTimeout(() => { if (!state.loaded) { stage.classList.add('poster-mode'); veil.classList.add('gone'); } }, 12000);
+
+/* ---------- master scroll timeline ---------- */
+const tl = gsap.timeline({
+  scrollTrigger: { trigger: stage, start: 'top top', end: 'bottom bottom', scrub: 0.45 }
+});
+tl.to(state, { rot: 0.9, camZ: 6.1, duration: 1.6, ease: 'none' }, 0)
+  .to('#beat1', { opacity: 0, visibility: 'hidden', duration: 0.5, ease: 'power1.out' }, 1.15)
+  .to('#scrollHint', { opacity: 0, duration: 0.4 }, 1.0)
+  .to(state, { explode: 1, camZ: 6.9, camY: 1.95, duration: 1.1, ease: 'power1.inOut' }, 1.35)
+  .fromTo('#beat2', { opacity: 0, visibility: 'visible', y: 34 },
+                    { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 2.1)
+  .to(state, { rot: 1.7, duration: 1.2, ease: 'none' }, 2.5)
+  .to('#beat2', { opacity: 0, visibility: 'hidden', duration: 0.5, ease: 'power1.out' }, 3.55)
+  .to(state, { explode: 0, camZ: 6.2, camY: 1.2, duration: 1.1, ease: 'power1.inOut' }, 3.75)
+  .fromTo('#beat3', { opacity: 0, visibility: 'visible', y: 34 },
+                    { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 4.5)
+  .to(state, { rot: 2.4, duration: 1.3, ease: 'none' }, 4.6);
+
+/* background colour beats (black -> white -> cream) */
+ScrollTrigger.create({
+  trigger: stage, start: 'top top', end: 'bottom bottom', scrub: 0.45,
+  onUpdate: (self) => {
+    const p = self.progress;
+    let hex;
+    if (p < 0.30)      hex = '#0b0b0b';
+    else if (p < 0.42) hex = '#' + new THREE.Color('#0b0b0b').lerp(new THREE.Color('#ffffff'), (p - 0.30) / 0.12).getHexString();
+    else if (p < 0.72) hex = '#ffffff';
+    else if (p < 0.84) hex = '#' + new THREE.Color('#ffffff').lerp(new THREE.Color('#f6f1e7'), (p - 0.72) / 0.12).getHexString();
+    else               hex = '#f6f1e7';
+    sticky.style.backgroundColor = hex;
+  }
+});
+
+/* ---------- render loop ---------- */
+let fitFactor = 1;
+function resize() {
+  const w = sticky.clientWidth, h = sticky.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  const fitH = (4.9 / 2) / tan;                 // exploded stack height
+  const fitW = (5.4 / 2) / (tan * camera.aspect); // lettuce width
+  fitFactor = Math.max(fitH, fitW) / 6.4;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const clock = new THREE.Clock();
+function tick() {
+  const t = clock.getElapsedTime();
+  group.rotation.y = state.rot;
+  group.position.y = Math.sin(t * 1.2) * 0.03 * (1 - state.explode);
+  for (const L of layers) L.o.position.y = L.base + state.explode * L.f;
+  camera.position.z = state.camZ * fitFactor;
+  camera.lookAt(0, state.camY, 0);
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
